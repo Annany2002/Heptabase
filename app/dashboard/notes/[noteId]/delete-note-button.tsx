@@ -28,15 +28,19 @@ export default function DeleteNoteButton({ noteId }: { noteId: Id<"notes"> }) {
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => setIsOpen(open)}>
       <AlertDialogTrigger asChild>
-        <div className="flex gap-1 float-right cursor-pointer">
-          <Trash2 size={24} color="red" />
-          Delete
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 flex items-center gap-2"
+        >
+          <Trash2 className="w-4 h-4" />
+          Delete Note
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Are you sure you want to delete this noye?
+            Are you sure you want to delete this note?
           </AlertDialogTitle>
           <AlertDialogDescription>
             Your note can not be recovered after it&apos;s been deleted.
