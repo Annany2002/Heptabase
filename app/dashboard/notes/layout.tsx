@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StickyNote } from "lucide-react";
 
 export default function NotesLayout({
   children,
@@ -58,21 +59,62 @@ export default function NotesLayout({
       {notes && notes.length === 0 && <NoNotes />}
 
       {notes && notes.length > 0 && (
-        <div className="flex gap-12">
-          <ul className="space-y-2 w-[200px]">
-            {notes.map((note, _) => (
-              <li
-                className={`sm:text-sm md:text-base lg:text-lg hover:text-cyan-100 ${note._id === noteId && "text-cyan-300"}`}
-                key={note._id}
-              >
-                {"- "}
-                <Link href={`/dashboard/notes/${note._id}`}>
-                  {note.text.substring(0, 24) + "..."}
+        <div className="flex gap-8 items-start w-full">
+          {/* Sidebar */}
+          <div className="w-[300px] flex-shrink-0 flex flex-col gap-3 max-h-[calc(100vh-220px)] overflow-y-auto pr-2 border-r border-slate-200 dark:border-neutral-800">
+            {notes.map((note) => {
+              const isActive = note._id === noteId;
+              const lines = note.text.split("\n");
+              
+              // Extract a clean title and preview
+              const firstLine = lines[0] || "Untitled Note";
+              const isSummary = firstLine.startsWith("[Summary of ");
+              const isQA = firstLine.startsWith("Question:");
+              
+              let cleanTitle = firstLine;
+              if (isSummary) {
+                cleanTitle = firstLine.replace(/^\[Summary of (.*)\]:/, "$1 Summary");
+              } else if (isQA) {
+                cleanTitle = firstLine.replace(/^Question:\s*/, "");
+              }
+              
+              cleanTitle = cleanTitle.substring(0, 32) + (cleanTitle.length > 32 ? "..." : "");
+              
+              const remainingText = lines.slice(1).join(" ").trim() || note.text;
+              const cleanPreview = remainingText.substring(0, 60) + (remainingText.length > 60 ? "..." : "");
+
+              return (
+                <Link
+                  href={`/dashboard/notes/${note._id}`}
+                  key={note._id}
+                  className={`flex gap-3 p-3.5 rounded-xl border transition-all text-left group ${
+                    isActive
+                      ? "bg-cyan-500/10 border-cyan-500/30 text-cyan-700 dark:text-cyan-400 shadow-sm shadow-cyan-500/5"
+                      : "bg-white dark:bg-neutral-900 border-slate-200 dark:border-neutral-850 hover:border-slate-300 dark:hover:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800/40"
+                  }`}
+                >
+                  <div className={`mt-0.5 p-1.5 rounded-lg flex items-center justify-center h-8 w-8 flex-shrink-0 ${
+                    isActive 
+                      ? "bg-cyan-500/20 text-cyan-600 dark:text-cyan-400" 
+                      : "bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400 group-hover:text-slate-700 dark:group-hover:text-neutral-300"
+                  }`}>
+                    <StickyNote className="w-4 h-4" />
+                  </div>
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <h3 className="font-semibold text-sm truncate text-slate-800 dark:text-slate-100">
+                      {cleanTitle}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                      {cleanPreview}
+                    </p>
+                  </div>
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="p-4 rounded-md w-full">{children}</div>
+              );
+            })}
+          </div>
+
+          {/* Note content */}
+          <div className="flex-grow min-w-0">{children}</div>
         </div>
       )}
     </main>
